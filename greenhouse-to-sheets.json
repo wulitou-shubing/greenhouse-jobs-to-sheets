@@ -1,0 +1,332 @@
+{
+  "name": "Sync Greenhouse job IDs to Google Sheets",
+  "nodes": [
+    {
+      "name": "Manual test",
+      "id": "f08c6c73-9cf0-46f0-ae8b-248a38dea294",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        60
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Weekdays at 9",
+      "id": "dc1ede4d-6e5f-4239-84c8-db5fe2a9f8f0",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        290
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Greenhouse roles",
+      "id": "adfc53f0-72a4-463d-8df8-9974b19f09dd",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/shubing_wulitou~greenhouse-jobs-deduplicator/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"boards\": [\"datadog\"], \"maxResults\": 500}",
+        "options": {
+          "timeout": 210000
+        }
+      }
+    },
+    {
+      "name": "Keep spreadsheet fields",
+      "id": "9ab6f865-799e-4534-b3d2-6e1c4ae550fb",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        510,
+        160
+      ],
+      "parameters": {
+        "jsCode": "const keys = [\"roleKey\", \"board\", \"title\", \"locations\", \"postCount\", \"applyUrl\", \"allUrls\", \"postIds\", \"updatedAt\", \"partial\", \"asOf\"];\nreturn $input.all().flatMap(i => Array.isArray(i.json) ? i.json : [i.json]).map(r => {\n  if (!r.roleKey) throw new Error('Expected a roleKey. Check the Apify run.');\n  return {json: Object.fromEntries(keys.map(k=>[k,r[k] ?? '']))};\n});"
+      }
+    },
+    {
+      "name": "Upsert by roleKey",
+      "id": "11b546ef-2c4e-4edc-bdf6-c88a91b17fcd",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        760,
+        160
+      ],
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Jobs"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "roleKey"
+          ],
+          "schema": [
+            {
+              "id": "roleKey",
+              "displayName": "roleKey",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": true
+            },
+            {
+              "id": "board",
+              "displayName": "board",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false
+            },
+            {
+              "id": "locations",
+              "displayName": "locations",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false
+            },
+            {
+              "id": "postCount",
+              "displayName": "postCount",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false
+            },
+            {
+              "id": "applyUrl",
+              "displayName": "applyUrl",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false
+            },
+            {
+              "id": "allUrls",
+              "displayName": "allUrls",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false
+            },
+            {
+              "id": "postIds",
+              "displayName": "postIds",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false
+            },
+            {
+              "id": "updatedAt",
+              "displayName": "updatedAt",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false
+            },
+            {
+              "id": "partial",
+              "displayName": "partial",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false
+            },
+            {
+              "id": "asOf",
+              "displayName": "asOf",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      }
+    },
+    {
+      "name": "First seen role keys",
+      "id": "3e06c5ab-e572-4926-af26-2f8505d9bfea",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        160
+      ],
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.roleKey }}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Optional Slack digest",
+      "id": "019bb7d8-ffa3-4f74-831a-2c68743705d5",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1250,
+        160
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_CHANNEL_ID"
+        },
+        "text": "={{ \"New Greenhouse roles: \" + $input.all().length + \". Check the Jobs sheet.\" }}",
+        "otherOptions": {}
+      },
+      "disabled": true,
+      "executeOnce": true
+    },
+    {
+      "name": "Setup instructions",
+      "id": "676453b5-ddd7-42c6-978e-8a2fde40de68",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -230
+      ],
+      "parameters": {
+        "width": 860,
+        "height": 220,
+        "content": "## Sync Greenhouse jobs to Sheets\n1. Add an HTTP Header Auth credential. Name: Authorization. Value: Bearer YOUR_APIFY_TOKEN.\n2. Choose boards in the HTTP body. Connect Sheets, select the document and create the Jobs tab with the provided headers.\n3. Run manually, check partial and the Apify SUMMARY. Enable scheduling only after testing.\n4. Slack is optional and disabled. Warm up deduplication before enabling it. See README for limits."
+      }
+    }
+  ],
+  "connections": {
+    "Manual test": {
+      "main": [
+        [
+          {
+            "node": "Get Greenhouse roles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekdays at 9": {
+      "main": [
+        [
+          {
+            "node": "Get Greenhouse roles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Greenhouse roles": {
+      "main": [
+        [
+          {
+            "node": "Keep spreadsheet fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep spreadsheet fields": {
+      "main": [
+        [
+          {
+            "node": "Upsert by roleKey",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert by roleKey": {
+      "main": [
+        [
+          {
+            "node": "First seen role keys",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First seen role keys": {
+      "main": [
+        [
+          {
+            "node": "Optional Slack digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
