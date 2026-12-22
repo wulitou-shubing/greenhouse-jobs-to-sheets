@@ -84,26 +84,26 @@
     },
     {
       "parameters": {
-        "width": 400,
-        "height": 490,
-        "color": 7,
-        "content": "## Export Greenhouse jobs to CSV\nFor job board editors comparing ads across locations. Each row keeps all links for one job ID. Same-title jobs with different IDs stay separate.\n\n### Setup\n1. Try the sample or choose a board you may access.\n2. Click Execute workflow.\n3. Download the file from the final node's Binary tab.\n\nNo credentials or paid services required. Each run creates a separate snapshot. It does not track closures or measure headcount."
+        "width": 470,
+        "height": 720,
+        "color": 1,
+        "content": "### How it works\nJob board editors can use this manual workflow to compare postings across cities. It reads one public Greenhouse board and creates a CSV with one row per internal job ID. Posts that lack this ID stay separate. A shared title alone never merges jobs.\n\n### Setup\n1. Open **Choose Greenhouse board**. Try datadog or enter the last segment of a public board URL you have permission to access. Use the token alone.\n2. Click **Execute workflow**. No credentials or paid services are required.\n3. Open the final node's **Binary** tab and download the CSV. Check locationLinks to match each city to its application page.\n\n### Customization\nChange the file name in the last node. Each run creates a fresh snapshot. For multiple boards, I maintain an optional [Apify tool](https://apify.com/shubing_wulitou/greenhouse-jobs-deduplicator) with platform usage costs."
       },
       "id": "2a486526-9517-4d23-9c58-1f2464647488",
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -455,
-        0
+        -530,
+        -120
       ]
     },
     {
       "parameters": {
         "width": 705,
         "height": 500,
-        "color": 4,
-        "content": "### 1. Choose a public job board\nIn Choose Greenhouse board, replace datadog with the last segment of a board URL. Use a single token, without slashes.\n\nThe request reads the public Greenhouse Job Board API. If it fails, check the token or retry later. A board with no posts stops the export."
+        "color": 7,
+        "content": "## Read one public job board\nUse a board token without slashes. If the request fails, check the token or retry later. An empty board stops the export."
       },
       "id": "9670d9ad-b3d6-4a1b-be99-337000b7bacc",
       "name": "Select one board",
@@ -118,8 +118,8 @@
       "parameters": {
         "width": 575,
         "height": 500,
-        "color": 5,
-        "content": "### 2. Inspect the groups and save the CSV\nA missing internal job ID falls back to the post ID. Review locationLinks to match each city with its application page.\n\nFor multiple boards, I maintain an optional [Apify version](https://apify.com/shubing_wulitou/greenhouse-jobs-deduplicator). Platform usage applies there."
+        "color": 7,
+        "content": "## Keep each location and link\nReview postingCount before interpreting the results. Several postings can describe one role. The CSV does not measure hiring headcount."
       },
       "id": "ba2bc1f3-1955-4486-b84c-3e0f2ae8c8da",
       "name": "Review groups",
