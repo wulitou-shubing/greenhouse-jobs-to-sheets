@@ -1,4 +1,4 @@
-# Greenhouse jobs to Google Sheets
+# Greenhouse jobs to CSV and Google Sheets
 
 [Run the Greenhouse Jobs Scraper on Apify](https://apify.com/shubing_wulitou/greenhouse-jobs-deduplicator) · [Import the n8n workflow](greenhouse-to-sheets.json) · [Sample CSV](sample.csv) · [Case study](case-study.md)
 [Watch or download the 45-second walkthrough](https://raw.githubusercontent.com/wulitou-shubing/greenhouse-jobs-to-sheets/main/greenhouse-guide.mp4)
@@ -12,6 +12,18 @@ Track a list of Greenhouse job boards without creating a spreadsheet row for eve
 | Data Engineer | demo:job:67 | London | 1 |
 
 The sample CSV is synthetic. The tool reads live published postings. Use boards you are authorized to process. No applicant data or job applications are involved. This repository contains integration examples for our independent Apify Actor.
+
+## Export one board to CSV with no credentials
+
+[Download the standalone n8n workflow](https://raw.githubusercontent.com/wulitou-shubing/greenhouse-jobs-to-sheets/main/greenhouse-to-csv.json). Import the JSON file into n8n, set the board token in **Choose Greenhouse board**, then click **Execute workflow**. Download `greenhouse-roles.csv` from the final node’s Binary tab. This workflow reads the public board directly. Every run produces a new snapshot.
+
+In a local component test, 396 Datadog postings yielded 351 groups. All post IDs were retained. Board contents change over time. The test used a local HTTP and JavaScript harness with the n8n CSV converter. The full hosted editor was not tested.
+
+| Goal | Workflow |
+| --- | --- |
+| Download a snapshot of one board | [Standalone CSV](greenhouse-to-csv.json) |
+| Run several boards, filter by title or location, export Excel | [Greenhouse Jobs Scraper on Apify](https://apify.com/shubing_wulitou/greenhouse-jobs-deduplicator) |
+| Update a spreadsheet on a schedule | [Sheets workflow](greenhouse-to-sheets.json) with your own Apify and Google credentials |
 
 ## Try it in under a minute
 
