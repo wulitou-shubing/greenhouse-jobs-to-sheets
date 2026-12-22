@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counting Greenhouse jobs by ID vs title — 12 boards compared</title>
+<meta name="description" content="Compare 3,181 Greenhouse postings by company, title and job ID. Explore a 12-board data study, download the CSV and reproduce the analysis in Python or n8n.">
+<style>
+*{box-sizing:border-box}body{max-width:990px;margin:auto;padding:32px 5% 64px;font:16px/1.55 system-ui;color:#103637;background:#f8faf6}h1{font:normal clamp(38px,6vw,68px)/1.05 Georgia;margin:.45em 0;letter-spacing:-1.5px}header{border-top:5px solid #046c62;padding-top:16px}small{color:#42645f;letter-spacing:.07em;font-size:12px;font-weight:700}a{color:#03645a;text-underline-offset:4px}section{background:#073b3c;color:#fff;border-radius:16px;padding:5%;margin:30px 0}select{color:white;background:#1a5251;padding:9px;font:inherit;border:1px solid #77c9bc;border-radius:7px}label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#chart{margin:26px 0}.metric{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.metric b{font-size:24px;font-variant-numeric:tabular-nums}.rail{height:14px;border-radius:4px;background:#215452}.rail div{height:100%;border-radius:4px}#caption{color:#c9eee6}article{overflow:auto}table{width:100%;border-collapse:collapse;font:14px/1.7 system-ui;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #cadaD4;text-align:right;padding:6px}td:first-child,th:first-child{text-align:left}h2{margin:34px 0 10px}p{max-width:75ch}footer{border-top:1px solid #bbcfc8;margin-top:44px;padding-top:14px;font-size:14px}code{background:#e7efea;padding:2px 5px}
+</style>
+<header><small>FIELD NOTES　/　RECRUITING DATA　·　22 DEC 2026</small>
+<h1>How many jobs are behind 3,181 ads?</h1>
+<p>One company can post a single role in five cities. Two teams can advertise different roles under the same title. Compare how three ways of counting change the result across 12 Greenhouse boards.</p></header>
+<section><label>Compare a board <select id="company"><option value="all">All 12 boards</option></select></label>
+<div id="chart"></div><div aria-live="polite" id="caption"></div></section>
+<p><strong>Try Datadog and Cloudflare.</strong> At Datadog, grouping by title produces 59 fewer rows than grouping by job ID. At Cloudflare, it produces two more. Keeping both IDs and links makes the differences easier to audit.</p>
+<h2>The 12-board snapshot</h2>
+<article><table><thead><tr><th>Board</th><th>Postings</th><th>Job IDs</th><th>Titles</th><th>Extra posts</th></tr></thead><tbody id="rows"></tbody></table></article>
+<p><a href="board-counts.csv" download>Download counts (CSV)</a> · <a href="https://gist.github.com/wulitou-shubing/8f1cbd67f50537867c59e932996b2ef3">Reproduce in Python</a></p>
+<h2>How to check another board</h2>
+<p>Read the <a href="https://developers.greenhouse.io/job-board.html">public job board API</a> for a board you may access. Count each posting ID once, then group by <code>internal_job_id</code> within that board. Keep a separate row for each post missing an internal ID. Compare with exact titles on the same board.</p>
+<p>These are job records. A single job ID can represent multiple hires. The sample is small, company choices are non-random and postings change daily. Four boards required a second request in this snapshot.</p>
+<p><a href="https://github.com/wulitou-shubing/greenhouse-jobs-to-sheets/blob/main/greenhouse-to-csv.json">Single-board n8n workflow</a> · <a href="https://github.com/wulitou-shubing/greenhouse-jobs-to-sheets#sync-with-n8n">Google Sheets setup guide</a></p>
+<footer>Independent research by <a href="https://github.com/wulitou-shubing/greenhouse-jobs-to-sheets">wulitou-shubing</a>. I also maintain the <a href="https://apify.com/shubing_wulitou/greenhouse-jobs-deduplicator">multi-board Apify tool</a>. This page uses the snapshot only. No sign-in or live API calls.</footer>
+<script>
+const data=[["airbnb", 195, 179, 161], ["cloudflare", 558, 523, 525], ["coinbase", 219, 212, 199], ["datadog", 395, 350, 291], ["discord", 24, 24, 24], ["duolingo", 61, 60, 60], ["figma", 152, 152, 152], ["gitlab", 230, 227, 216], ["okta", 336, 331, 273], ["reddit", 174, 157, 156], ["stripe", 730, 694, 665], ["twilio", 107, 107, 92]];
+const pick=document.getElementById('company'),chart=document.getElementById('chart'),cap=document.getElementById('caption'),fmt=n=>n.toLocaleString('en-US');
+for(const [name,p,g,t] of data){
+ pick.add(new Option(name,name));let tr=document.getElementById('rows').insertRow();
+ for(const v of [name,p,g,t,p-g])tr.insertCell().textContent=v;
+}
+function draw(){
+ let [p,g,t]=data.filter(a=>pick.value==='all'||a[0]===pick.value).reduce((a,r)=>a.map((n,i)=>n+r[i+1]),[0,0,0]);
+ chart.replaceChildren();
+ for(const [label,value,color] of [['Each posting',p,'#e6f1f1'],['By internal job ID',g,'#69e5b7'],['By exact title',t,'#f5bd75']]){
+ let item=document.createElement('div');item.innerHTML='<div class="metric"><span>'+label+'</span><b>'+fmt(value)+'</b></div><div class="rail"><div style="background:'+color+';width:'+100*value/p+'%"></div></div>';chart.append(item)}
+ cap.textContent=fmt(p-g)+' extra postings by ID ('+((p-g)*100/p).toFixed(1)+'% of ads). Grouping by title gives '+(t===g?'the same count, though the groups may differ.':fmt(Math.abs(t-g))+(t<g?' fewer':' more')+' rows than grouping by ID.');
+}
+pick.onchange=draw;draw()
+</script></html>
