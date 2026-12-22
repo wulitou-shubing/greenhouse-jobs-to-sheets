@@ -1,6 +1,6 @@
 # Greenhouse jobs to CSV and Google Sheets
 
-[Run the Greenhouse Jobs Scraper on Apify](https://apify.com/shubing_wulitou/greenhouse-jobs-deduplicator) · [Import the n8n workflow](greenhouse-to-sheets.json) · [Sample CSV](sample.csv) · [Case study](case-study.md)
+[Run the Greenhouse Jobs Scraper on Apify](https://apify.com/shubing_wulitou/greenhouse-jobs-deduplicator) · [Import the n8n workflow](greenhouse-to-sheets.json) · [Sample CSV](sample.csv) · [Case study](case-study.md) · [Compare job counts across 12 boards](https://wulitou-shubing.github.io/greenhouse-jobs-to-sheets/)
 [Watch or download the 45-second walkthrough](https://raw.githubusercontent.com/wulitou-shubing/greenhouse-jobs-to-sheets/main/greenhouse-guide.mp4)
 
 
