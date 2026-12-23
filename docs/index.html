@@ -13,7 +13,7 @@
 <p><strong>Try Datadog and Cloudflare.</strong> At Datadog, grouping by title produces 59 fewer rows than grouping by job ID. At Cloudflare, it produces two more. Keeping both IDs and links makes the differences easier to audit.</p>
 <h2>The 12-board snapshot</h2>
 <article><table><thead><tr><th>Board</th><th>Postings</th><th>Job IDs</th><th>Titles</th><th>Extra posts</th></tr></thead><tbody id="rows"></tbody></table></article>
-<p><a href="board-counts.csv" download>Download counts (CSV)</a> · <a href="https://gist.github.com/wulitou-shubing/8f1cbd67f50537867c59e932996b2ef3">Reproduce in Python</a></p>
+<p><a href="board-counts.csv" download>Download counts (CSV)</a> · <a href="https://gist.github.com/wulitou-shubing/8f1cbd67f50537867c59e932996b2ef3">Python script</a> · <a href="https://dev.to/shubing_wulitou/how-to-deduplicate-greenhouse-job-postings-in-python-without-losing-locations-301i">Step-by-step Python tutorial</a></p>
 <h2>How to check another board</h2>
 <p>Read the <a href="https://developers.greenhouse.io/job-board.html">public job board API</a> for a board you may access. Count each posting ID once, then group by <code>internal_job_id</code> within that board. Keep a separate row for each post missing an internal ID. Compare with exact titles on the same board.</p>
 <p>These are job records. A single job ID can represent multiple hires. The sample is small, company choices are non-random and postings change daily. Four boards required a second request in this snapshot.</p>

@@ -1,7 +1,8 @@
 # Greenhouse jobs to CSV and Google Sheets
 
 [Run the Greenhouse Jobs Scraper on Apify](https://apify.com/shubing_wulitou/greenhouse-jobs-deduplicator) · [Import the n8n workflow](greenhouse-to-sheets.json) · [Sample CSV](sample.csv) · [Case study](case-study.md) · [Compare job counts across 12 boards](https://wulitou-shubing.github.io/greenhouse-jobs-to-sheets/)
-[Watch or download the 45-second walkthrough](https://raw.githubusercontent.com/wulitou-shubing/greenhouse-jobs-to-sheets/main/greenhouse-guide.mp4)
+
+[Python tutorial on DEV](https://dev.to/shubing_wulitou/how-to-deduplicate-greenhouse-job-postings-in-python-without-losing-locations-301i) · [Watch or download the 45-second walkthrough](https://raw.githubusercontent.com/wulitou-shubing/greenhouse-jobs-to-sheets/main/greenhouse-guide.mp4)
 
 
 Track a list of Greenhouse job boards without creating a spreadsheet row for every city. Group by board and internal job ID. Every posting keeps its own location and application link in the JSON export.
